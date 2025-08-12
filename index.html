@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Assistant Admin | Driver & Stock Control</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts - Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables for easy theme management */
+        
+         :root {
+            --primary: #27ae60;
+            /* Green - Agriculture theme */
+            --primary-light: #2ecc71;
+            /* Lighter green */
+            --primary-dark: #219653;
+            /* Darker green */
+            --secondary: #3498db;
+            /* Blue for secondary actions */
+            --dark: #2c3e50;
+            /* Dark text color */
+            --light: #ecf0f1;
+            /* Light background/text */
+            --error: #e74c3c;
+            /* Error messages */
+            --success: #2ecc71;
+            /* Success messages */
+            --warning: #f39c12;
+            /* Warning messages */
+            --sidebar-width: 280px;
+            /* Sidebar width */
+        }
+        /* Base styles */
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecff 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        /* Main container styling */
+        
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+            gap: 2rem;
+        }
+        /* Header styles */
+        
+        h1 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 2.5rem;
+            color: var(--primary-dark);
+            text-align: center;
+        }
+        
+        h1 i {
+            margin-right: 0.5rem;
+            color: var(--primary);
+        }
+        /* Tagline/subtitle */
+        
+        .tagline {
+            font-size: 1rem;
+            color: var(--dark);
+            text-align: center;
+            max-width: 600px;
+            margin-bottom: 1.5rem;
+        }
+        /* Welcome section styling */
+        
+        .welcome-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 3rem 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 800px;
+            transition: all 0.5s ease;
+        }
+        /* Animation for sliding up the welcome section */
+        
+        .welcome-section.slide-up {
+            transform: translateY(-100%);
+            opacity: 0;
+            display: none;
+        }
+        
+        .welcome-section h2 {
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+        
+        .welcome-section p {
+            color: var(--dark);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        /* Get started button */
+        
+        .get-started-btn {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(44, 62, 80, 0.2);
+            margin-top: 1rem;
+        }
+        
+        .get-started-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(44, 62, 80, 0.3);
+        }
+        /* Authentication container */
+        
+        .auth-container {
+            display: none;
+            justify-content: center;
+            width: 100%;
+            max-width: 450px;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .auth-container.show {
+            display: flex;
+        }
+        /* Form container */
+        
+        .container {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        /* Top accent bar */
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+        }
+        /* Form header styles */
+        
+        .form-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .form-header h2 {
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-header p {
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+        /* Input group styling */
+        
+        .input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .input-group i {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            transform: translateY(-50%);
+            color: var(--primary);
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 12px 12px 45px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.1);
+        }
+        /* Password toggle visibility */
+        
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            color: #aaa;
+            cursor: pointer;
+        }
+        /* Password strength indicator */
+        
+        .password-strength {
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .password-strength i {
+            font-size: 0.9rem;
+        }
+        /* Strength level colors */
+        
+        .weak {
+            color: var(--error);
+        }
+        
+        .medium {
+            color: var(--warning);
+        }
+        
+        .strong {
+            color: var(--success);
+        }
+        /* Form buttons */
+        
+        #loginBtn,
+        #signupBtn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 1.5rem 0;
+        }
+        
+        #loginBtn:hover,
+        #signupBtn:hover {
+            background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+        }
+        /* Toggle between login/signup */
+        
+        .flip-link {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+        
+        .flip-link span {
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .flip-link span:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+        /* Form visibility toggles */
+        
+        .signup-form {
+            display: none;
+        }
+        
+        .signup-form.show {
+            display: block;
+        }
+        
+        .login-form.show {
+            display: block;
+        }
+        
+        .login-form {
+            display: none;
+        }
+        /* Error message styling */
+        
+        .error-message {
+            color: var(--error);
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+            display: none;
+        }
+        /* Animations */
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        <!-- Main header with agriculture-themed icon -->
+        <h1><i class="fas fa-tractor"></i>Farmer Assistant Admin</h1>
+        <p class="tagline">Integrated control system for farm drivers and agricultural stock management</p>
+
+        <!-- Welcome Section -->
+        <div class="welcome-section" id="welcomeSection">
+            <h2>Agricultural Management System</h2>
+            <p>Monitor farm vehicle operations, manage driver schedules, and track agricultural stock levels from a single, secure admin dashboard with real-time analytics.</p>
+            <button class="get-started-btn" id="getStartedBtn">
+                Access Dashboard <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <!-- Authentication Container -->
+        <div class="auth-container" id="authContainer">
+            <div class="container">
+                <!-- Login Form for existing admins -->
+                <div class="login-form show" id="loginFormContainer">
+                    <div class="form-header">
+                        <h2>Admin Login</h2>
+                        <p>Access your Hub management dashboard</p>
+                    </div>
+
+                    <form id="loginForm">
+                        <div class="input-group">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="loginEmail" placeholder="Admin Email" required>
+                        </div>
+
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="loginPassword" placeholder="Password" required>
+                            <i class="fas fa-eye password-toggle" id="togglePassword"></i>
+                        </div>
+
+                        <button type="submit" id="loginBtn">Login to Dashboard</button>
+
+                        <div class="flip-link">
+                            Need an account? <span id="showSignup">Register</span>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Signup Form for new admins -->
+                <div class="signup-form" id="signupFormContainer">
+                    <div class="form-header">
+                        <h2>Admin Registration</h2>
+                        <p>Create your Hub management account</p>
+                    </div>
+
+                    <form id="signupForm">
+                        <div class="input-group">
+                            <i class="fas fa-user-tie"></i>
+                            <input type="text" id="signupName" placeholder="Full Name" required>
+                        </div>
+
+                        <div class="input-group">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="signupEmail" placeholder="Work Email" required>
+                            <div class="error-message" id="emailError">Email already registered</div>
+                        </div>
+
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="signupPassword" placeholder="Password (min 8 characters)" required minlength="8">
+                            <i class="fas fa-eye password-toggle" id="toggleSignupPassword"></i>
+                            <div class="password-strength" id="passwordStrength">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Password strength: </span>
+                                <span id="strengthText">Weak</span>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="signupConfirmPassword" placeholder="Confirm Password" required>
+                            <div class="error-message" id="passwordError">Passwords don't match</div>
+                        </div>
+
+                        <!-- Additional farm-specific fields -->
+                        <div class="input-group">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <input type="text" id="farmLocation" placeholder="Hub Location" required>
+                        </div>
+
+                        <button type="submit" id="signupBtn">Create Admin Account</button>
+
+                        <div class="flip-link">
+                            Already have an account? <span id="showLogin">Sign in</span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * FARMER ASSISTANT ADMIN PORTAL - JAVASCRIPT
+         * This script handles:
+         * 1. Authentication flow (login/signup)
+         * 2. Form validations
+         * 3. UI interactions
+         * 4. Password strength checking
+         */
+
+        // Simulated database of registered admin emails (in a real app, this would be server-side)
+        const registeredEmails = ['farmadmin@agri.com', 'manager@agri.com'];
+
+        // Wait for DOM to be fully loaded before executing script
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all required DOM elements
+            const getStartedBtn = document.getElementById('getStartedBtn');
+            const welcomeSection = document.getElementById('welcomeSection');
+            const authContainer = document.getElementById('authContainer');
+            const togglePassword = document.getElementById('togglePassword');
+            const loginPassword = document.getElementById('loginPassword');
+            const showSignup = document.getElementById('showSignup');
+            const showLogin = document.getElementById('showLogin');
+            const loginFormContainer = document.getElementById('loginFormContainer');
+            const signupFormContainer = document.getElementById('signupFormContainer');
+            const toggleSignupPassword = document.getElementById('toggleSignupPassword');
+            const signupPassword = document.getElementById('signupPassword');
+            const signupEmail = document.getElementById('signupEmail');
+            const signupConfirmPassword = document.getElementById('signupConfirmPassword');
+            const emailError = document.getElementById('emailError');
+            const passwordError = document.getElementById('passwordError');
+            const strengthText = document.getElementById('strengthText');
+            const passwordStrength = document.getElementById('passwordStrength');
+            const farmLocation = document.getElementById('farmLocation');
+
+            // Show login form when Get Started button is clicked
+            getStartedBtn.addEventListener('click', function() {
+                welcomeSection.classList.add('slide-up');
+                setTimeout(() => {
+                    authContainer.classList.add('show');
+                    loginFormContainer.classList.add('show');
+                }, 500);
+            });
+
+            // Toggle password visibility for login form
+            togglePassword.addEventListener('click', function() {
+                const type = loginPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+                loginPassword.setAttribute('type', type);
+                this.classList.toggle('fa-eye-slash');
+            });
+
+            // Toggle password visibility for signup form
+            toggleSignupPassword.addEventListener('click', function() {
+                const type = signupPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+                signupPassword.setAttribute('type', type);
+                this.classList.toggle('fa-eye-slash');
+            });
+
+            // Switch from login to signup form
+            showSignup.addEventListener('click', function() {
+                loginFormContainer.classList.remove('show');
+                setTimeout(() => {
+                    signupFormContainer.classList.add('show');
+                }, 300);
+            });
+
+            // Switch from signup to login form
+            showLogin.addEventListener('click', function() {
+                signupFormContainer.classList.remove('show');
+                setTimeout(() => {
+                    loginFormContainer.classList.add('show');
+                }, 300);
+            });
+
+            /**
+             * Password strength checker
+             * Evaluates password based on:
+             * - Length
+             * - Uppercase letters
+             * - Numbers
+             * - Special characters
+             */
+            signupPassword.addEventListener('input', function() {
+                const password = this.value;
+                let strength = 0;
+
+                // Length check (minimum 8 characters)
+                if (password.length >= 8) strength++;
+                if (password.length >= 12) strength++;
+
+                // Complexity checks
+                if (/[A-Z]/.test(password)) strength++; // Has uppercase
+                if (/[0-9]/.test(password)) strength++; // Has numbers
+                if (/[^A-Za-z0-9]/.test(password)) strength++; // Has special chars
+
+                // Update UI based on strength
+                if (password.length === 0) {
+                    passwordStrength.style.display = 'none';
+                } else {
+                    passwordStrength.style.display = 'flex';
+                    if (strength <= 2) {
+                        strengthText.textContent = 'Weak';
+                        strengthText.className = 'weak';
+                    } else if (strength <= 4) {
+                        strengthText.textContent = 'Medium';
+                        strengthText.className = 'medium';
+                    } else {
+                        strengthText.textContent = 'Strong';
+                        strengthText.className = 'strong';
+                    }
+                }
+            });
+
+            // Check if email is already registered (simulated)
+            signupEmail.addEventListener('blur', function() {
+                if (registeredEmails.includes(this.value)) {
+                    emailError.style.display = 'block';
+                } else {
+                    emailError.style.display = 'none';
+                }
+            });
+
+            // Check if passwords match during signup
+            signupConfirmPassword.addEventListener('input', function() {
+                if (this.value !== signupPassword.value && this.value.length > 0) {
+                    passwordError.style.display = 'block';
+                } else {
+                    passwordError.style.display = 'none';
+                }
+            });
+
+            // Login form submission handler
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+
+                // In a real app, you would validate credentials with server here
+                console.log('Login attempt with:', email, password);
+
+                // For demo purposes, we'll redirect to dashboard with any credentials
+                // In production, this would only happen after successful authentication
+                window.location.href = "admin-dashboard.html";
+            });
+
+            // Signup form submission handler
+            document.getElementById('signupForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const name = document.getElementById('signupName').value;
+                const email = document.getElementById('signupEmail').value;
+                const password = document.getElementById('signupPassword').value;
+                const confirmPassword = document.getElementById('signupConfirmPassword').value;
+                const location = farmLocation.value;
+
+                // Validate form inputs
+                if (registeredEmails.includes(email)) {
+                    emailError.style.display = 'block';
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    passwordError.style.display = 'block';
+                    return;
+                }
+
+                if (password.length < 8) {
+                    alert('Password must be at least 8 characters');
+                    return;
+                }
+
+                if (!location) {
+                    alert('Please enter your farm location');
+                    return;
+                }
+
+                // In a real app, you would register the user with the server here
+                console.log('New admin registration:', {
+                    name,
+                    email,
+                    location
+                });
+                registeredEmails.push(email);
+
+                // Show success message and switch to login
+                alert(`Account created successfully for ${name} at ${location}! Redirecting to login...`);
+
+                // Switch back to login form with email pre-filled
+                signupFormContainer.classList.remove('show');
+                setTimeout(() => {
+                    loginFormContainer.classList.add('show');
+                    document.getElementById('loginEmail').value = email;
+                }, 300);
+            });
+        });
+    </script>
+</body>
+
+</html>
